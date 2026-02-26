@@ -1,85 +1,181 @@
-# ระบบวิเคราะห์ข้อมูลการขาย E-commerce (E-commerce Sales Analysis Dashboard)
+# SalesVista — E-commerce Analytics Platform
 
-## 📊 ภาพรวมโปรเจกต์
+<div align="center">
 
-โปรเจกต์นี้เป็นระบบวิเคราะห์ข้อมูลการขายแบบ Full-stack ที่ครอบคลุมตั้งแต่การสร้างข้อมูล, การวิเคราะห์ด้วย Excel และ Power BI, ไปจนถึงการพัฒนา Web Application ที่มีฟังก์ชันครบถ้วน
+**A professional-grade analytics platform for e-commerce sales data, built with React 18, Material-UI, and Recharts.**
 
-## 🎯 วัตถุประสงค์
+[![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=white)](https://reactjs.org/)
+[![Material-UI](https://img.shields.io/badge/MUI-5.14-007FFF?logo=mui&logoColor=white)](https://mui.com/)
+[![Recharts](https://img.shields.io/badge/Recharts-2.10-8884d8)](https://recharts.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-- พัฒนาทักษะการวิเคราะห์ข้อมูลด้วยเครื่องมือมาตรฐานอุตสาหกรรม
-- สร้าง Dashboard แบบ Interactive สำหรับติดตามยอดขาย
-- พัฒนา Web Application ที่มีระบบจัดการข้อมูลแบบครบวงจร
+</div>
 
-## 📁 โครงสร้างโปรเจกต์
+---
+
+## Overview
+
+SalesVista is a full-stack data analytics solution that covers the complete data pipeline — from data generation with Python, Excel-based statistical analysis, Power BI dashboards, to a production-ready React web application with 20+ features.
+
+The platform demonstrates proficiency in **frontend engineering**, **data visualization**, **statistical analysis**, and **modern UI/UX design patterns**.
+
+## Key Features
+
+### Interactive Dashboard
+- Real-time KPI cards with animated counters (Revenue, Orders, Average Order Value)
+- Multi-view Revenue Trend chart (Revenue / Orders / Combined toggle)
+- Category Breakdown donut chart with custom tooltips
+- Regional Performance horizontal bar chart
+- Radar chart for multi-dimensional regional comparison
+- Top Products ranking with visual progress indicators
+
+### Advanced Analytics
+- **Descriptive Statistics**: Mean, median, standard deviation with histogram distribution
+- **Regression Analysis**: Live-computed linear regression with R², correlation coefficient, scatter plot with trend line
+- **Moving Average**: 3-period MA with composed area/line chart
+- All statistics computed dynamically from live data — no hardcoded values
+
+### Customer Insights
+- Customer segmentation (VIP / Regular / Occasional) based on purchase behavior
+- Revenue vs. order frequency scatter analysis
+- Regional customer distribution breakdown
+- Top customer rankings with spend metrics
+
+### Data Management
+- Full CRUD operations (Create, Read, Update, Delete)
+- Multi-dimensional search (Order ID, Customer, Product)
+- Advanced filtering (Region, Category, Date Range)
+- Bulk selection & batch delete operations
+- CSV Import & Export with PapaParse
+- MUI X DataGrid with server-style pagination & sorting
+
+### User Experience
+- Dark / Light mode with system preference detection
+- Glass morphism UI with animated gradient backgrounds
+- Responsive mobile-first design
+- Notification system with auto-dismiss
+- Professional 404 page
+- Animated page transitions
+- Loading states with branded spinner
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Framework** | React 18 (Hooks, Context API) |
+| **UI Library** | Material-UI (MUI) v5 |
+| **Charts** | Recharts 2.10 (Area, Bar, Pie, Line, Scatter, Radar, Composed) |
+| **Data Grid** | MUI X DataGrid v6 |
+| **Routing** | React Router DOM v6 |
+| **CSV Processing** | PapaParse 5.4 |
+| **Database** | Supabase (PostgreSQL) with local fallback |
+| **State Management** | React Context API (Theme, Auth, Data) |
+| **Styling** | MUI styled-components + CSS animations |
+| **Data Generation** | Python, Pandas, Faker |
+| **Deployment** | Netlify (CI/CD) |
+
+## Architecture
 
 ```
-Project_Data/
-├── data/                      # ข้อมูลและสคริปต์สร้างข้อมูล
-│   ├── generate_data.py       # สคริปต์สร้างข้อมูลจำลอง
-│   ├── sales_data.csv         # ข้อมูลการขาย 1,000 records
-│   └── requirements.txt       # Python dependencies
-├── guides/                    # คู่มือการใช้งาน
-│   ├── 01_Data_Generation_Guide.md
-│   ├── 02_Excel_Analysis_Guide.md
-│   ├── 03_PowerBI_Dashboard_Guide.md
-│   └── 04_Deployment_Guide.md
-├── web-app/                   # Web Application
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── README.md
-└── README.md
+src/
+├── supabaseClient.js            # Supabase SDK initialization
+├── services/
+│   └── salesService.js          # CRUD operations (Supabase PostgreSQL)
+├── contexts/
+│   ├── ThemeContext.js          # Dark/Light mode + MUI theme
+│   ├── AuthContext.js           # Authentication state
+│   └── DataContext.js           # Sales data + Supabase sync + analytics
+├── components/
+│   └── Layout.js                # Sidebar navigation + notifications
+├── pages/
+│   ├── LoginPage.js             # Animated login with glass morphism
+│   ├── DashboardPage.js         # KPI cards + 6 interactive charts
+│   ├── DataManagementPage.js    # CRUD + search/filter + bulk ops
+│   ├── AnalysisSummaryPage.js   # Statistics + regression + MA
+│   ├── CustomerInsightsPage.js  # Customer segmentation & analysis
+│   └── NotFoundPage.js          # Professional 404
+├── App.js                       # Router + context providers
+├── index.js                     # Entry point
+└── index.css                    # Global styles + animations
 ```
 
-## 🚀 ขั้นตอนการใช้งาน
+**Design Patterns Used:**
+- Provider Pattern (React Context for global state)
+- Composition Pattern (Layout wrapping child routes via Outlet)
+- Computed State (useMemo for derived analytics)
+- Protected Routes (auth-gated navigation)
+- Service Layer Pattern (database abstraction with graceful fallback)
 
-### ส่วนที่ 1: สร้างข้อมูล
+## Getting Started
+
+### Prerequisites
+- Node.js 16+ ([Download](https://nodejs.org/))
+
+### Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/E-commerce-Sales-Analysis-Dashboard.git
+
+# Navigate to web app
+cd E-commerce-Sales-Analysis-Dashboard/web-app
+
+# Install dependencies
+npm install
+
+# Start development server
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) — Login with any username/password.
+
+### Data Generation (Optional)
+
 ```bash
 cd data
 pip install -r requirements.txt
 python generate_data.py
 ```
 
-### ส่วนที่ 2: วิเคราะห์ด้วย Excel
-ดูคู่มือใน `guides/02_Excel_Analysis_Guide.md`
+### Production Build
 
-### ส่วนที่ 3: สร้าง Dashboard ด้วย Power BI
-ดูคู่มือใน `guides/03_PowerBI_Dashboard_Guide.md`
-
-### ส่วนที่ 4: รัน Web Application
 ```bash
-cd web-app
-npm install
-npm start
+npm run build
 ```
 
-## 📋 ฟีเจอร์หลัก (12 ฟังก์ชัน)
+## Complete Feature List (20+)
 
-1. ✅ แสดง Power BI Dashboard แบบ Embedded
-2. ✅ ระบบ Login (UI Mockup)
-3. ✅ เพิ่มข้อมูลการขายใหม่
-4. ✅ แสดงตารางข้อมูลทั้งหมด
-5. ✅ ค้นหาข้อมูล (Search)
-6. ✅ กรองข้อมูลตาม Region (Filter)
-7. ✅ เรียงลำดับข้อมูล (Sort)
-8. ✅ แก้ไขข้อมูล (Edit)
-9. ✅ ลบข้อมูล (Delete)
-10. ✅ แสดงสรุปผลการวิเคราะห์
-11. ✅ Export ข้อมูลเป็น CSV
-12. ✅ **Import CSV File (NEW!)** - นำเข้าข้อมูลจากไฟล์ภายนอก
+| # | Feature | Category |
+|---|---------|----------|
+| 1 | Interactive KPI Dashboard | Visualization |
+| 2 | Revenue Trend Chart (multi-view) | Visualization |
+| 3 | Category Breakdown Donut Chart | Visualization |
+| 4 | Regional Performance Bar Chart | Visualization |
+| 5 | Regional Radar Comparison | Visualization |
+| 6 | Top Products Ranking | Visualization |
+| 7 | Authentication System | Security |
+| 8 | Role-based User Profiles | Security |
+| 9 | Add New Sales Record | CRUD |
+| 10 | Edit Inline Records | CRUD |
+| 11 | Delete with Confirmation | CRUD |
+| 12 | Bulk Select & Delete | CRUD |
+| 13 | Multi-field Search | Data Ops |
+| 14 | Advanced Filter (Region/Category/Date) | Data Ops |
+| 15 | CSV Import | Data Ops |
+| 16 | CSV Export | Data Ops |
+| 17 | Descriptive Statistics & Histogram | Analytics |
+| 18 | Linear Regression Analysis | Analytics |
+| 19 | Moving Average Trend | Analytics |
+| 20 | Customer Segmentation | Analytics |
+| 21 | Customer Scatter Analysis | Analytics |
+| 22 | Dark/Light Mode | UX |
+| 23 | Notification System | UX |
+| 24 | Responsive Mobile Layout | UX |
+| 25 | Animated Page Transitions | UX |
 
-## 🛠️ เทคโนโลยีที่ใช้
+## Guides
 
-- **Data Generation**: Python, Pandas, Faker
-- **Data Analysis**: Excel Analysis ToolPak
-- **Visualization**: Power BI Desktop
-- **Frontend**: React.js, Material-UI
-- **Deployment**: Netlify / Vercel
-
-## 👨‍💻 ผู้พัฒนา
-
-Nattawut Chaturaponkul (66050146) - วิชา Data Analytics & Visualization
-
-## 📅 วันที่พัฒนา
-
-November 2025
+- [Data Generation Guide](guides/01_Data_Generation_Guide.md)
+- [Excel Analysis Guide](guides/02_Excel_Analysis_Guide.md)
+- [Power BI Dashboard Guide](guides/03_PowerBI_Dashboard_Guide.md)
+- [Deployment Guide](guides/04_Deployment_Guide.md)

@@ -1,573 +1,278 @@
-# 🏗️ สถาปัตยกรรมโปรเจกต์ (Project Architecture)
+# SalesVista — Architecture Documentation
 
-## 📊 ภาพรวมระบบ (System Overview)
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                   E-COMMERCE SALES ANALYSIS                     │
-│                    Full-Stack Dashboard                          │
-└─────────────────────────────────────────────────────────────────┘
-
-     ┌──────────────┐
-     │  ส่วนที่ 1   │
-     │ Data Layer   │
-     └──────┬───────┘
-            │
-            ▼
-  ┌─────────────────────┐
-  │  Python Script      │
-  │  generate_data.py   │
-  │  (Faker, Pandas)    │
-  └─────────┬───────────┘
-            │
-            ▼
-  ┌─────────────────────┐
-  │  sales_data.csv     │
-  │  (1,000 records)    │
-  └─────────┬───────────┘
-            │
-            ├─────────────────────┬─────────────────────┐
-            │                     │                     │
-            ▼                     ▼                     ▼
-     ┌──────────┐         ┌──────────┐         ┌──────────┐
-     │ ส่วนที่ 2 │         │ ส่วนที่ 3 │         │ ส่วนที่ 4 │
-     │  Excel   │         │Power BI  │         │ Web App  │
-     └──────────┘         └──────────┘         └──────────┘
-            │                     │                     │
-            ▼                     ▼                     ▼
-  ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐
-  │ Analysis        │   │ Dashboard       │   │ React UI        │
-  │ • Descriptive   │   │ • KPI Cards     │   │ • Login         │
-  │ • Regression    │   │ • Line Chart    │   │ • CRUD          │
-  │ • Moving Avg    │   │ • Bar Chart     │   │ • Search/Filter │
-  └─────────────────┘   │ • Pie Chart     │   │ • Export CSV    │
-                        │ • Table         │   └─────────────────┘
-                        └─────────┬───────┘
-                                  │
-                                  ▼
-                        ┌─────────────────┐
-                        │ Power BI Service│
-                        │ (Publish to Web)│
-                        └─────────┬───────┘
-                                  │
-                                  ▼
-                        ┌─────────────────┐
-                        │  Embed URL      │
-                        │  (Public Link)  │
-                        └─────────┬───────┘
-                                  │
-                                  └───────────┐
-                                              │
-                                              ▼
-                                    ┌──────────────────┐
-                                    │   ส่วนที่ 5      │
-                                    │  Deployment      │
-                                    └─────────┬────────┘
-                                              │
-                                              ▼
-                                    ┌──────────────────┐
-                                    │  Netlify/Vercel  │
-                                    │  (Cloud Hosting) │
-                                    └─────────┬────────┘
-                                              │
-                                              ▼
-                                    ┌──────────────────┐
-                                    │   Public URL     │
-                                    │   🌐 Internet    │
-                                    └──────────────────┘
-```
-
----
-
-## 🔄 Data Flow (การไหลของข้อมูล)
+## System Architecture
 
 ```
-1. DATA GENERATION
-   ┌─────────────────────────────────────┐
-   │ Python Script (generate_data.py)    │
-   │ • Faker: Generate fake names        │
-   │ • NumPy: Statistical distributions  │
-   │ • Pandas: Data manipulation         │
-   └─────────────┬───────────────────────┘
-                 │
-                 ▼
-   ┌─────────────────────────────────────┐
-   │ sales_data.csv                      │
-   │ 11 columns × 1,000 rows             │
-   │ • OrderID, Date, Customer, etc.     │
-   └─────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                     SALESVISTA PLATFORM                              │
+│            E-commerce Sales Analytics Solution                      │
+└─────────────────────────────────────────────────────────────────────┘
 
-2. DATA ANALYSIS (3 Paths)
-   ┌─────────────────────────────────────┐
-   │           Excel Analysis            │
-   │ ┌─────────────────────────────────┐ │
-   │ │ A. Descriptive Statistics       │ │
-   │ │    • Mean, Median, SD           │ │
-   │ │    • Min, Max, Range            │ │
-   │ └─────────────────────────────────┘ │
-   │ ┌─────────────────────────────────┐ │
-   │ │ B. Regression Analysis          │ │
-   │ │    • Y = TotalPrice             │ │
-   │ │    • X = Quantity               │ │
-   │ │    • R² = 0.21                  │ │
-   │ └─────────────────────────────────┘ │
-   │ ┌─────────────────────────────────┐ │
-   │ │ C. Moving Average (7-Day)       │ │
-   │ │    • Smoothing trend            │ │
-   │ │    • Identify seasonality       │ │
-   │ └─────────────────────────────────┘ │
-   └─────────────────────────────────────┘
-
-3. DATA VISUALIZATION
-   ┌─────────────────────────────────────┐
-   │        Power BI Dashboard           │
-   │ ┌───────┬───────┬───────┐           │
-   │ │ KPI 1 │ KPI 2 │ KPI 3 │  ← Cards │
-   │ └───────┴───────┴───────┘           │
-   │ ┌─────────────────────────┐         │
-   │ │   Line Chart (Monthly)  │         │
-   │ └─────────────────────────┘         │
-   │ ┌───────────┬─────────────┐         │
-   │ │ Bar Chart │  Pie Chart  │         │
-   │ └───────────┴─────────────┘         │
-   │ ┌─────────────────────────┐         │
-   │ │   Table (Top 10)        │         │
-   │ └─────────────────────────┘         │
-   └─────────────────────────────────────┘
-
-4. WEB APPLICATION (React)
-   ┌─────────────────────────────────────┐
-   │  Components Architecture            │
-   │                                     │
-   │  ┌──────────────────────┐          │
-   │  │      App.js          │  ← Main  │
-   │  │   (State Manager)    │          │
-   │  └──────────┬───────────┘          │
-   │             │                       │
-   │    ┌────────┼────────┐             │
-   │    │        │        │             │
-   │    ▼        ▼        ▼             │
-   │  Login  Dashboard  Data Mgmt       │
-   │  Page     Page      Page           │
-   │                                     │
-   │  Features:                          │
-   │  • Add/Edit/Delete (CRUD)          │
-   │  • Search/Filter/Sort              │
-   │  • Export CSV                       │
-   │  • Power BI Embed                   │
-   └─────────────────────────────────────┘
-
-5. DEPLOYMENT
-   ┌─────────────────────────────────────┐
-   │     Build Process                   │
-   │  npm run build                      │
-   │       ↓                             │
-   │  build/ folder                      │
-   │       ↓                             │
-   │  Upload to Netlify                  │
-   │       ↓                             │
-   │  https://xxx.netlify.app            │
-   └─────────────────────────────────────┘
+  ┌──────────────┐     ┌──────────────┐     ┌──────────────────────┐
+  │  Data Layer  │     │  Analysis    │     │  Presentation Layer  │
+  │  (Python)    │────▶│  Layer       │────▶│  (React 18)          │
+  └──────────────┘     └──────────────┘     └──────────────────────┘
+        │                    │                        │
+        ▼                    ▼                        ▼
+  ┌──────────────┐     ┌──────────────┐     ┌──────────────────────┐
+  │ Faker        │     │ Excel Stats  │     │ Material-UI v5       │
+  │ Pandas       │     │ Power BI     │     │ Recharts 2.10        │
+  │ NumPy        │     │ Regression   │     │ Context API          │
+  │ 1,000 records│     │ Moving Avg   │     │ React Router v6      │
+  └──────────────┘     └──────────────┘     └──────────────────────┘
+                                                     │
+                                                     ▼
+                                            ┌──────────────────────┐
+                                            │  Deployment          │
+                                            │  Netlify (CI/CD)     │
+                                            │  SPA Redirects       │
+                                            └──────────────────────┘
 ```
 
----
+## React Application Architecture
 
-## 🎨 Web App Architecture (รายละเอียด)
-
-```
-web-app/
-│
-├── public/                     # Static files
-│   ├── index.html             # HTML template
-│   └── _redirects             # Netlify routing
-│
-├── src/
-│   │
-│   ├── index.js               # Entry point
-│   │      │
-│   │      └──> React.render(<App />)
-│   │
-│   ├── App.js                 # Main component
-│   │      │
-│   │      ├──> React Router (BrowserRouter)
-│   │      ├──> State Management (useState)
-│   │      │    • isAuthenticated
-│   │      │    • salesData (array)
-│   │      │
-│   │      └──> Routes:
-│   │           • /login → LoginPage
-│   │           • /dashboard → DashboardPage
-│   │           • /data-management → DataManagementPage
-│   │           • /analysis-summary → AnalysisSummaryPage
-│   │
-│   ├── components/
-│   │   └── Layout.js          # Navigation wrapper
-│   │        │
-│   │        ├──> AppBar (Top)
-│   │        ├──> Drawer (Sidebar)
-│   │        └──> Outlet (Content area)
-│   │
-│   └── pages/
-│       │
-│       ├── LoginPage.js       # ฟังก์ชันที่ 2
-│       │    • Mock authentication
-│       │    • Username/Password form
-│       │
-│       ├── DashboardPage.js   # ฟังก์ชันที่ 1
-│       │    • Power BI iframe embed
-│       │    • Responsive container
-│       │
-│       ├── DataManagementPage.js  # ฟังก์ชันที่ 3-9, 11
-│       │    │
-│       │    ├──> DataGrid (MUI X)
-│       │    │    • Display table
-│       │    │    • Built-in sort
-│       │    │
-│       │    ├──> Toolbar
-│       │    │    • Search box (ฟังก์ชันที่ 5)
-│       │    │    • Region filter (ฟังก์ชันที่ 6)
-│       │    │    • Add button (ฟังก์ชันที่ 3)
-│       │    │    • Export CSV (ฟังก์ชันที่ 11)
-│       │    │
-│       │    ├──> Dialogs
-│       │    │    • Add Dialog (ฟังก์ชันที่ 3)
-│       │    │    • Edit Dialog (ฟังก์ชันที่ 8)
-│       │    │    • Delete Dialog (ฟังก์ชันที่ 9)
-│       │    │
-│       │    └──> State
-│       │         • searchQuery
-│       │         • filterRegion
-│       │         • formData
-│       │
-│       └── AnalysisSummaryPage.js  # ฟังก์ชันที่ 10
-            • Display Excel results
-            • Formatted tables
-            • Insights & recommendations
-```
-
----
-
-## 🔧 Technology Stack (รายละเอียด)
+### State Management — Context Provider Tree
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    TECHNOLOGY STACK                     │
-└─────────────────────────────────────────────────────────┘
-
-1. DATA LAYER
-   ┌──────────────────────────────────┐
-   │ Python 3.8+                      │
-   │ • pandas 2.0+    → Data frames   │
-   │ • numpy 1.24+    → Calculations  │
-   │ • faker 20.0+    → Mock data     │
-   └──────────────────────────────────┘
-
-2. ANALYSIS LAYER
-   ┌──────────────────────────────────┐
-   │ Microsoft Excel 2016+            │
-   │ • Analysis ToolPak               │
-   │   - Descriptive Statistics       │
-   │   - Regression                   │
-   │   - Moving Average               │
-   └──────────────────────────────────┘
-
-3. VISUALIZATION LAYER
-   ┌──────────────────────────────────┐
-   │ Power BI Desktop                 │
-   │ • DAX (Data Analysis Expr.)      │
-   │ • Power Query                    │
-   │ • Power BI Service (Cloud)       │
-   └──────────────────────────────────┘
-
-4. FRONTEND LAYER
-   ┌──────────────────────────────────┐
-   │ React 18.2                       │
-   │ • React Router 6                 │
-   │ • Material-UI (MUI) 5            │
-   │ • MUI X Data Grid                │
-   │ • PapaParse (CSV)                │
-   │ • Emotion (CSS-in-JS)            │
-   └──────────────────────────────────┘
-
-5. DEPLOYMENT LAYER
-   ┌──────────────────────────────────┐
-   │ Netlify / Vercel                 │
-   │ • Git-based deployment           │
-   │ • Continuous Deployment          │
-   │ • HTTPS automatic                │
-   │ • Custom domain support          │
-   └──────────────────────────────────┘
+<ThemeModeProvider>            ← Dark/Light mode + MUI theme
+  <AuthProvider>               ← Authentication state + user profile
+    <AppContent>               ← ThemeProvider(MUI) + CssBaseline
+      <Router>
+        <Routes>
+          /login → LoginPage   (PublicRoute guard)
+          / → <DataProvider>   ← Sales data + computed analytics
+                <Layout>       ← Sidebar + AppBar + Notifications
+                  <Outlet>     ← Child page routes
+                    /dashboard    → DashboardPage
+                    /data-mgmt    → DataManagementPage
+                    /analytics    → AnalysisSummaryPage
+                    /customers    → CustomerInsightsPage
+                  </Outlet>
+                </Layout>
+              </DataProvider>
+          * → NotFoundPage
+        </Routes>
+      </Router>
+    </AppContent>
+  </AuthProvider>
+</ThemeModeProvider>
 ```
 
----
-
-## 📱 UI Component Hierarchy (MUI)
+### Data Flow
 
 ```
-App (ThemeProvider + CssBaseline)
-│
-├── Router (BrowserRouter)
-│   │
-│   ├── Route: /login
-│   │   └── LoginPage
-│   │       ├── Container
-│   │       ├── Paper
-│   │       │   ├── Avatar (LockIcon)
-│   │       │   ├── Typography (Title)
-│   │       │   ├── TextField (Username)
-│   │       │   ├── TextField (Password)
-│   │       │   └── Button (Submit)
-│   │       └── Alert (Error message)
-│   │
-│   └── Route: / (Protected)
-│       └── Layout
-│           ├── AppBar (Top navigation)
-│           ├── Drawer (Sidebar)
-│           │   └── List
-│           │       ├── ListItem (Dashboard)
-│           │       ├── ListItem (Data Mgmt)
-│           │       ├── ListItem (Analysis)
-│           │       └── ListItem (Logout)
-│           │
-│           └── Outlet (Main content)
-│               │
-│               ├── DashboardPage
-│               │   ├── Typography (Title)
-│               │   ├── Alert (Instructions)
-│               │   └── Paper
-│               │       └── iframe (Power BI)
-│               │
-│               ├── DataManagementPage
-│               │   ├── Typography (Title)
-│               │   ├── Paper (Toolbar)
-│               │   │   ├── TextField (Search)
-│               │   │   ├── TextField (Filter)
-│               │   │   ├── Button (Add)
-│               │   │   └── Button (Export)
-│               │   │
-│               │   ├── Paper (Table)
-│               │   │   └── DataGrid
-│               │   │       └── Columns
-│               │   │           └── Actions
-│               │   │               ├── IconButton (Edit)
-│               │   │               └── IconButton (Delete)
-│               │   │
-│               │   └── Dialogs
-│               │       ├── Dialog (Add)
-│               │       ├── Dialog (Edit)
-│               │       └── Dialog (Delete)
-│               │
-│               └── AnalysisSummaryPage
-│                   ├── Typography (Title)
-│                   ├── Paper (Intro)
-│                   ├── Paper (Descriptive Stats)
-│                   │   └── Grid
-│                   │       ├── Card (TotalPrice)
-│                   │       └── Card (Quantity)
-│                   ├── Paper (Regression)
-│                   │   ├── Table
-│                   │   └── Card (Equation)
-│                   └── Paper (Moving Average)
-│                       ├── Card (Purpose)
-│                       └── Card (Interpretation)
+salesData (state)
+    │
+    ├── useMemo → analytics
+    │   ├── totalRevenue
+    │   ├── totalOrders
+    │   ├── avgOrderValue
+    │   ├── median
+    │   ├── stdDev
+    │   ├── byRegion[]        → Regional charts
+    │   ├── byCategory[]      → Category charts
+    │   ├── monthlyTrend[]    → Trend charts
+    │   ├── topProducts[]     → Rankings
+    │   ├── topCustomers[]    → Customer analysis
+    │   ├── dailyWithMA[]     → Moving average
+    │   └── customerRetentionRate
+    │
+    ├── addSale(sale)          → Create
+    ├── editSale(id, updated)  → Update
+    ├── deleteSale(id)         → Delete
+    ├── bulkDelete(ids[])      → Batch delete
+    └── importData(records[])  → CSV import
 ```
 
----
+## Component Architecture
 
-## 🔐 Data Security & Privacy
-
+### Layout Component
 ```
-┌────────────────────────────────────────────┐
-│         SECURITY CONSIDERATIONS            │
-└────────────────────────────────────────────┘
-
-1. MOCK DATA
-   ✅ All data is FAKE (generated by Faker)
-   ✅ No real customer information
-   ✅ Safe for educational use
-
-2. AUTHENTICATION
-   ⚠️  Mock login (no real security)
-   ⚠️  Username/Password not validated
-   ℹ️  For demonstration only
-
-3. DATA STORAGE
-   ✅ React State (temporary)
-   ⚠️  Not persistent (lost on refresh)
-   ℹ️  No backend database
-
-4. POWER BI EMBED
-   ⚠️  Public embed link (anyone can view)
-   ℹ️  Suitable for public dashboards only
-   ℹ️  Don't use for sensitive data
-
-5. DEPLOYMENT
-   ✅ HTTPS automatic (Netlify)
-   ✅ Environment variables supported
-   ⚠️  Frontend only (no backend secrets)
+┌─────────────────────────────────────────────────┐
+│  AppBar (glass morphism + backdrop-filter)       │
+│  ┌─────────┐  ┌──────────┐  ┌─────┐  ┌──────┐ │
+│  │ Menu ☰  │  │ Page Title│  │ 🔔 │  │ Dark │ │
+│  └─────────┘  └──────────┘  └─────┘  └──────┘ │
+├──────────┬──────────────────────────────────────┤
+│ Sidebar  │  Main Content                        │
+│ 260px    │                                      │
+│          │  <Outlet />                          │
+│ ┌──────┐ │  (DashboardPage / DataMgmt /         │
+│ │ Logo │ │   Analytics / CustomerInsights)       │
+│ └──────┘ │                                      │
+│ ┌──────┐ │                                      │
+│ │ User │ │                                      │
+│ │ Card │ │                                      │
+│ └──────┘ │                                      │
+│ ┌──────┐ │                                      │
+│ │ Nav  │ │                                      │
+│ │ Menu │ │                                      │
+│ └──────┘ │                                      │
+│ ┌──────┐ │                                      │
+│ │Logout│ │                                      │
+│ └──────┘ │                                      │
+├──────────┴──────────────────────────────────────┤
+│  Notification Stack (bottom-right)              │
+└─────────────────────────────────────────────────┘
 ```
 
----
-
-## 🚀 Performance Optimization
-
+### Dashboard Page Composition
 ```
-┌────────────────────────────────────────────┐
-│      PERFORMANCE BEST PRACTICES            │
-└────────────────────────────────────────────┘
-
-1. REACT OPTIMIZATION
-   ✅ useMemo() for filtered data
-   ✅ Debounced search input
-   ✅ Lazy loading components
-   ✅ Code splitting (routes)
-
-2. DATA GRID
-   ✅ Virtual scrolling (DataGrid)
-   ✅ Pagination (10/25/50 rows)
-   ✅ Column sorting (client-side)
-
-3. BUILD OPTIMIZATION
-   ✅ Production build (npm run build)
-   ✅ Minification automatic
-   ✅ Tree shaking
-   ✅ Asset optimization
-
-4. POWER BI
-   ⚠️  Embed may be slow (external)
-   ℹ️  Use lightweight visuals
-   ℹ️  Limit data refresh rate
+┌──────────────────────────────────────────────┐
+│  Welcome Header + Date                        │
+├──────┬──────┬──────┬──────┬──────────────────┤
+│ KPI  │ KPI  │ KPI  │ KPI  │                  │
+│ Rev  │ Ord  │ Avg  │ Items│                  │
+├──────┴──────┴──────┴──────┘                  │
+│                                              │
+│  Revenue Trend (AreaChart)                   │
+│  [Revenue] [Orders] [Combined] toggle        │
+│                                              │
+├──────────────────────┬───────────────────────┤
+│ Category Breakdown   │ Regional Performance  │
+│ (Donut PieChart)     │ (Horizontal BarChart) │
+├──────────────────────┼───────────────────────┤
+│ Top Products         │ Regional Radar        │
+│ (Ranked List)        │ (RadarChart)          │
+├──────────────────────┴───────────────────────┤
+│ Quick Statistics Grid                         │
+│ 6 metric cards                               │
+└──────────────────────────────────────────────┘
 ```
 
----
-
-## 📊 Data Model (Entity Relationship)
-
+### Analytics Page
 ```
-┌──────────────────────────────────────┐
-│         SALES DATA MODEL             │
-└──────────────────────────────────────┘
-
-Order (Fact Table)
-┌─────────────────────────────────────┐
-│ OrderID      (PK) String            │
-│ OrderDate         Date              │
-│ CustomerID   (FK) String            │
-│ ProductID    (FK) String            │
-│ Quantity          Integer           │
-│ UnitPrice         Decimal           │
-│ TotalPrice        Decimal (calc.)   │
-└─────────────────────────────────────┘
-        │               │
-        │               │
-        ▼               ▼
-┌──────────────┐  ┌──────────────┐
-│  Customer    │  │   Product    │
-│  (Dimension) │  │  (Dimension) │
-├──────────────┤  ├──────────────┤
-│ CustomerID   │  │ ProductID    │
-│ CustomerName │  │ ProductName  │
-│ Region       │  │ Category     │
-└──────────────┘  └──────────────┘
-
-Relationships:
-• Order.CustomerID → Customer.CustomerID (Many-to-One)
-• Order.ProductID → Product.ProductID (Many-to-One)
-
-Calculated Fields:
-• TotalPrice = Quantity × UnitPrice
-• Total Sales = SUM(TotalPrice)
-• Total Orders = COUNT(OrderID)
-• Avg Sale = Total Sales / Total Orders
+┌──────────────────────────────────────────────┐
+│ Descriptive Statistics                        │
+│ ┌──────────────────┐  ┌────────────────────┐ │
+│ │ Stats Cards      │  │ Histogram          │ │
+│ │ Mean/Median/Std  │  │ (BarChart)         │ │
+│ └──────────────────┘  └────────────────────┘ │
+├──────────────────────────────────────────────┤
+│ Regression Analysis                          │
+│ ┌──────────────────┐  ┌────────────────────┐ │
+│ │ R², Slope,       │  │ ScatterChart +     │ │
+│ │ Intercept, Corr  │  │ Regression Line    │ │
+│ └──────────────────┘  └────────────────────┘ │
+├──────────────────────────────────────────────┤
+│ Moving Average                               │
+│ ┌──────────────────────────────────────────┐ │
+│ │ ComposedChart (Line + Area)              │ │
+│ └──────────────────────────────────────────┘ │
+└──────────────────────────────────────────────┘
 ```
 
----
+## Design Patterns
 
-## 🎓 Learning Path (แผนที่การเรียนรู้)
+| Pattern | Usage |
+|---------|-------|
+| **Provider Pattern** | ThemeContext, AuthContext, DataContext wrap app tree |
+| **Composition** | Layout uses `<Outlet>` for child route rendering |
+| **Computed State** | `useMemo` derives analytics from salesData on change |
+| **Protected Routes** | `ProtectedRoute` HOC checks auth before rendering |
+| **Public Routes** | `PublicRoute` redirects authenticated users to dashboard |
+| **Controlled Components** | All form inputs managed via useState |
+| **Custom Hooks** | `useThemeMode()`, `useAuth()`, `useData()` |
 
-```
-START
-  │
-  ▼
-┌─────────────────────────────────┐
-│ 1. Python Basics                │
-│    • Variables, Loops            │
-│    • Lists, Dictionaries        │
-│    • Functions                   │
-└─────────────┬───────────────────┘
-              │
-              ▼
-┌─────────────────────────────────┐
-│ 2. Data with Python             │
-│    • Pandas DataFrame            │
-│    • NumPy Arrays                │
-│    • Faker Library               │
-└─────────────┬───────────────────┘
-              │
-              ▼
-┌─────────────────────────────────┐
-│ 3. Excel Analysis               │
-│    • Pivot Tables                │
-│    • Analysis ToolPak            │
-│    • Statistical Functions       │
-└─────────────┬───────────────────┘
-              │
-              ▼
-┌─────────────────────────────────┐
-│ 4. Power BI                     │
-│    • Import Data                 │
-│    • DAX Measures                │
-│    • Visualizations              │
-│    • Publishing                  │
-└─────────────┬───────────────────┘
-              │
-              ▼
-┌─────────────────────────────────┐
-│ 5. Web Development (React)      │
-│    • HTML, CSS, JavaScript       │
-│    • React Components            │
-│    • React Hooks                 │
-│    • Material-UI                 │
-└─────────────┬───────────────────┘
-              │
-              ▼
-┌─────────────────────────────────┐
-│ 6. Deployment                   │
-│    • Git & GitHub                │
-│    • Build Process               │
-│    • Cloud Hosting               │
-└─────────────┬───────────────────┘
-              │
-              ▼
-           FINISH
-      (Full-Stack Developer!)
+## Theming System
+
+```javascript
+// ThemeContext provides:
+{
+  mode: 'light' | 'dark',        // Current mode
+  toggleColorMode: () => void,   // Toggle function
+  theme: MUITheme,               // Configured MUI theme
+}
+
+// Theme customizations:
+// - Custom palette (indigo/violet)
+// - Rounded borders (borderRadius: 12-16px)
+// - Glass morphism cards (backdrop-filter)
+// - Gradient buttons
+// - Custom scrollbars
+// - Transition animations
 ```
 
----
+## Data Schema
 
-## 🎯 Project Milestones (Timeline)
-
-```
-Week 1: Data Generation & Analysis
-├── Day 1-2: Python script + CSV
-└── Day 3-5: Excel analysis (3 methods)
-
-Week 2: Dashboard Creation
-├── Day 1-3: Power BI visuals
-└── Day 4-5: Publish & get embed link
-
-Week 3: Web Development
-├── Day 1-2: Setup React + routing
-├── Day 3-4: Build all 4 pages
-└── Day 5: Test all 11 functions
-
-Week 4: Polish & Deploy
-├── Day 1-2: UI improvements
-├── Day 3: Deploy to Netlify
-├── Day 4: Documentation
-└── Day 5: Final testing + Report
+### Sales Record
+```typescript
+interface SaleRecord {
+  id: number;
+  orderDate: string;       // YYYY-MM-DD
+  region: string;          // North | South | East | West | Central
+  category: string;        // Electronics | Clothing | Food | Home & Garden | Sports
+  productName: string;
+  customerName: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;      // quantity × unitPrice
+}
 ```
 
----
+### Analytics Object (computed)
+```typescript
+interface Analytics {
+  totalRevenue: number;
+  totalOrders: number;
+  avgOrderValue: number;
+  median: number;
+  stdDev: number;
+  byRegion: { name, revenue, orders, avg }[];
+  byCategory: { name, value, orders }[];
+  monthlyTrend: { month, revenue, orders, avg }[];
+  topProducts: { name, revenue, orders }[];
+  topCustomers: { name, totalSpent, orders, avgOrder }[];
+  dailyWithMA: { date, revenue, ma }[];
+  customerRetentionRate: number;
+}
+```
 
-**สถาปัตยกรรมนี้ออกแบบมาเพื่อความเรียนรู้และความเข้าใจในระบบ Full-Stack!** 🎓✨
+## File Structure
+
+```
+web-app/src/
+├── contexts/
+│   ├── ThemeContext.js       # 90 LOC  — Theme provider
+│   ├── AuthContext.js        # 55 LOC  — Auth provider
+│   └── DataContext.js        # 250 LOC — Data + analytics engine
+├── components/
+│   └── Layout.js             # 350 LOC — Navigation shell
+├── pages/
+│   ├── LoginPage.js          # 280 LOC — Animated login
+│   ├── DashboardPage.js      # 500 LOC — 6 charts + KPIs
+│   ├── DataManagementPage.js # 550 LOC — CRUD + filters
+│   ├── AnalysisSummaryPage.js# 450 LOC — Statistics
+│   ├── CustomerInsightsPage.js# 400 LOC — Segmentation
+│   └── NotFoundPage.js       # 60 LOC  — 404
+├── App.js                    # 100 LOC — Router + providers
+├── index.js                  # 10 LOC  — Entry
+└── index.css                 # 250 LOC — Global styles
+```
+
+## Performance Considerations
+
+- **useMemo** for all computed analytics (prevents recalculation on re-render)
+- **React.memo** implicit via functional components
+- **Lazy theme** switching via CSS transitions (no full re-render)
+- **localStorage** for theme/auth persistence (avoids flash)
+- **DataGrid** virtualization for large datasets
+- **Inter font** preconnect for faster loading
+- **Critical CSS** inlined in index.html (prevents FOUC)
+
+## Deployment Configuration
+
+### Netlify (`netlify.toml`)
+```toml
+[build]
+  base = "web-app"
+  command = "npm run build"
+  publish = "build"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
+
+SPA redirect ensures client-side routing works on all paths.
