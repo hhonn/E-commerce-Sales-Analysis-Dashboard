@@ -1,3 +1,4 @@
+# SalesVista - E-commerce Sales Analysis Dashboard
 [build]
   base = "web-app"
   publish = "build"
