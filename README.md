@@ -1,181 +1,120 @@
-# SalesVista — E-commerce Analytics Platform
+# E-commerce Sales Analysis (Olist)
 
-<div align="center">
+Analysis of about 96,000 real orders from Olist, a Brazilian online marketplace, using SQL, Python, Excel and Power BI.
 
-**A professional-grade analytics platform for e-commerce sales data, built with React 18, Material-UI, and Recharts.**
+The questions:
 
-[![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=white)](https://reactjs.org/)
-[![Material-UI](https://img.shields.io/badge/MUI-5.14-007FFF?logo=mui&logoColor=white)](https://mui.com/)
-[![Recharts](https://img.shields.io/badge/Recharts-2.10-8884d8)](https://recharts.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+1. How did sales change over time?
+2. Which categories and states bring the most revenue?
+3. Does late delivery affect review scores?
+4. Do customers come back?
 
-</div>
+**Data:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle, CC BY-NC-SA 4.0).
+**Scope:** delivered orders placed from January 2017 to August 2018. Revenue means the sum of item prices, without freight, in Brazilian real (BRL).
 
----
+## Key findings
 
-## Overview
+| | |
+|---|---|
+| Orders | 96,203 |
+| Customers | 93,096 |
+| Revenue | 13.18 million BRL |
+| Average order value | 137 BRL |
+| Average delivery time | 12.5 days |
 
-SalesVista is a full-stack data analytics solution that covers the complete data pipeline — from data generation with Python, Excel-based statistical analysis, Power BI dashboards, to a production-ready React web application with 20+ features.
+**1. Late delivery is the main reason for bad reviews.**
+Orders that arrived early averaged 4.2 to 4.3 stars. Orders 1 to 7 days late averaged 2.7, and orders 8+ days late averaged 1.7, with 79% of those customers giving 1 or 2 stars. Only about 7% of orders were late, but they produce a large share of the bad reviews.
 
-The platform demonstrates proficiency in **frontend engineering**, **data visualization**, **statistical analysis**, and **modern UI/UX design patterns**.
+![Review score by delivery timing](outputs/charts/04_delivery_vs_review.png)
 
-## Key Features
+**2. Almost nobody comes back.**
+Only 3.0% of customers placed a second order. In every monthly cohort, less than 1% of new customers ordered again in any later month. About 30% of second orders were placed on the same day as the first, so real return visits are even rarer.
 
-### Interactive Dashboard
-- Real-time KPI cards with animated counters (Revenue, Orders, Average Order Value)
-- Multi-view Revenue Trend chart (Revenue / Orders / Combined toggle)
-- Category Breakdown donut chart with custom tooltips
-- Regional Performance horizontal bar chart
-- Radar chart for multi-dimensional regional comparison
-- Top Products ranking with visual progress indicators
+![Cohort retention](outputs/charts/06_cohort_retention.png)
 
-### Advanced Analytics
-- **Descriptive Statistics**: Mean, median, standard deviation with histogram distribution
-- **Regression Analysis**: Live-computed linear regression with R², correlation coefficient, scatter plot with trend line
-- **Moving Average**: 3-period MA with composed area/line chart
-- All statistics computed dynamically from live data — no hardcoded values
+**3. São Paulo carries the business.**
+SP brings 38% of revenue and gets the fastest delivery (8.7 days on average). Customers in states such as PA, MA and CE wait 21 to 24 days, and freight there is 21 to 26% of what they pay for products, compared with 14% in SP.
 
-### Customer Insights
-- Customer segmentation (VIP / Regular / Occasional) based on purchase behavior
-- Revenue vs. order frequency scatter analysis
-- Regional customer distribution breakdown
-- Top customer rankings with spend metrics
+![Delivery time by state](outputs/charts/03_delivery_by_state.png)
 
-### Data Management
-- Full CRUD operations (Create, Read, Update, Delete)
-- Multi-dimensional search (Order ID, Customer, Product)
-- Advanced filtering (Region, Category, Date Range)
-- Bulk selection & batch delete operations
-- CSV Import & Export with PapaParse
-- MUI X DataGrid with server-style pagination & sorting
+**4. Growth stopped in 2018.**
+Revenue grew quickly through 2017 and peaked in November 2017 (Black Friday, +52% over October). January to August 2018 was 2.4 times the same months of 2017, but within 2018 monthly revenue stayed flat at about 0.83 to 0.98 million BRL.
 
-### User Experience
-- Dark / Light mode with system preference detection
-- Glass morphism UI with animated gradient backgrounds
-- Responsive mobile-first design
-- Notification system with auto-dismiss
-- Professional 404 page
-- Animated page transitions
-- Loading states with branded spinner
+![Monthly revenue](outputs/charts/01_monthly_revenue.png)
 
-## Tech Stack
+**5. Five categories make up 40% of revenue.**
+Health & beauty, watches & gifts, bed/bath/table, sports & leisure and computer accessories. Watches & gifts earns nearly as much as health & beauty with fewer orders because its items cost more.
 
-| Layer | Technology |
-|-------|-----------|
-| **Framework** | React 18 (Hooks, Context API) |
-| **UI Library** | Material-UI (MUI) v5 |
-| **Charts** | Recharts 2.10 (Area, Bar, Pie, Line, Scatter, Radar, Composed) |
-| **Data Grid** | MUI X DataGrid v6 |
-| **Routing** | React Router DOM v6 |
-| **CSV Processing** | PapaParse 5.4 |
-| **Database** | Supabase (PostgreSQL) with local fallback |
-| **State Management** | React Context API (Theme, Auth, Data) |
-| **Styling** | MUI styled-components + CSS animations |
-| **Data Generation** | Python, Pandas, Faker |
-| **Deployment** | Netlify (CI/CD) |
+![Top categories](outputs/charts/02_top_categories.png)
 
-## Architecture
+**What the business could do:** give more realistic delivery estimates for far-away states, contact customers whose orders are running late before asking for a review, and test offers that bring first-time buyers back for a second order.
+
+## What's in this repo
 
 ```
-src/
-├── supabaseClient.js            # Supabase SDK initialization
-├── services/
-│   └── salesService.js          # CRUD operations (Supabase PostgreSQL)
-├── contexts/
-│   ├── ThemeContext.js          # Dark/Light mode + MUI theme
-│   ├── AuthContext.js           # Authentication state
-│   └── DataContext.js           # Sales data + Supabase sync + analytics
-├── components/
-│   └── Layout.js                # Sidebar navigation + notifications
-├── pages/
-│   ├── LoginPage.js             # Animated login with glass morphism
-│   ├── DashboardPage.js         # KPI cards + 6 interactive charts
-│   ├── DataManagementPage.js    # CRUD + search/filter + bulk ops
-│   ├── AnalysisSummaryPage.js   # Statistics + regression + MA
-│   ├── CustomerInsightsPage.js  # Customer segmentation & analysis
-│   └── NotFoundPage.js          # Professional 404
-├── App.js                       # Router + context providers
-├── index.js                     # Entry point
-└── index.css                    # Global styles + animations
+data/load_olist.py        loads the 9 Kaggle CSV files into a DuckDB database
+sql/                      8 analysis queries (window functions, CTEs, cohorts, RFM)
+notebooks/                olist_analysis.ipynb: runs the queries, charts and findings
+outputs/charts/           charts used in this README
+outputs/tables/           query results as CSV
+excel/                    workbook with summary sheets built from SUMIFS / COUNTIFS / AVERAGEIFS
+powerbi/                  data export, DAX measures and steps to build the dashboard
+scripts/                  data exports for Excel, Power BI and the web app; build_excel.py
+web-app/                  dashboard + SQL editor in the browser (React, TypeScript, d3, DuckDB-WASM)
+supabase/                 table for anonymous usage events, and queries to read them
+legacy/                   version 1 files that used generated data
 ```
 
-**Design Patterns Used:**
-- Provider Pattern (React Context for global state)
-- Composition Pattern (Layout wrapping child routes via Outlet)
-- Computed State (useMemo for derived analytics)
-- Protected Routes (auth-gated navigation)
-- Service Layer Pattern (database abstraction with graceful fallback)
+### SQL queries
 
-## Getting Started
+| File | Question |
+|---|---|
+| `01_monthly_revenue.sql` | Orders, revenue, average order value and month-over-month growth |
+| `02_category_performance.sql` | Revenue share and review score by category |
+| `03_state_performance.sql` | Revenue, delivery time, freight cost and reviews by state |
+| `04_delivery_vs_review.sql` | Review score by how early or late the order arrived |
+| `05_rfm_segments.sql` | Customer segments by recency, frequency and spend |
+| `06_cohort_retention.sql` | Monthly cohorts and the share that ordered again |
+| `07_payment_methods.sql` | Payment method share and use of installments |
+| `08_repeat_purchase.sql` | Repeat rate and time to second order |
 
-### Prerequisites
-- Node.js 16+ ([Download](https://nodejs.org/))
+The queries are written for DuckDB and use standard SQL, so most of them also run on PostgreSQL with small changes to the date functions.
 
-### Quick Start
+## How to run
+
+1. Download the dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and put the 9 CSV files in `data/raw/`.
+2. Install and run:
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/E-commerce-Sales-Analysis-Dashboard.git
-
-# Navigate to web app
-cd E-commerce-Sales-Analysis-Dashboard/web-app
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
-```
-
-Open [http://localhost:3000](http://localhost:3000) — Login with any username/password.
-
-### Data Generation (Optional)
-
-```bash
-cd data
 pip install -r requirements.txt
-python generate_data.py
+python data/load_olist.py          # builds data/olist.duckdb
+jupyter notebook notebooks/olist_analysis.ipynb
 ```
 
-### Production Build
+3. Optional, to rebuild the Excel file, the Power BI data and the web app data:
 
 ```bash
-npm run build
+python scripts/export_tables.py
+python scripts/build_excel.py
+python scripts/export_web_data.py
 ```
 
-## Complete Feature List (20+)
+See [powerbi/README.md](powerbi/README.md) for the Power BI steps.
 
-| # | Feature | Category |
-|---|---------|----------|
-| 1 | Interactive KPI Dashboard | Visualization |
-| 2 | Revenue Trend Chart (multi-view) | Visualization |
-| 3 | Category Breakdown Donut Chart | Visualization |
-| 4 | Regional Performance Bar Chart | Visualization |
-| 5 | Regional Radar Comparison | Visualization |
-| 6 | Top Products Ranking | Visualization |
-| 7 | Authentication System | Security |
-| 8 | Role-based User Profiles | Security |
-| 9 | Add New Sales Record | CRUD |
-| 10 | Edit Inline Records | CRUD |
-| 11 | Delete with Confirmation | CRUD |
-| 12 | Bulk Select & Delete | CRUD |
-| 13 | Multi-field Search | Data Ops |
-| 14 | Advanced Filter (Region/Category/Date) | Data Ops |
-| 15 | CSV Import | Data Ops |
-| 16 | CSV Export | Data Ops |
-| 17 | Descriptive Statistics & Histogram | Analytics |
-| 18 | Linear Regression Analysis | Analytics |
-| 19 | Moving Average Trend | Analytics |
-| 20 | Customer Segmentation | Analytics |
-| 21 | Customer Scatter Analysis | Analytics |
-| 22 | Dark/Light Mode | UX |
-| 23 | Notification System | UX |
-| 24 | Responsive Mobile Layout | UX |
-| 25 | Animated Page Transitions | UX |
+## Web dashboard
 
-## Guides
+`web-app/` is a one-page dashboard where every chart is a SQL query you can open, edit and run, using DuckDB in the browser. It shows this Olist analysis by default, and you can drop in your own sales file (CSV or Excel), say which column is the date, amount, category and so on, and get the same dashboard. The file never leaves the browser.
 
-- [Data Generation Guide](guides/01_Data_Generation_Guide.md)
-- [Excel Analysis Guide](guides/02_Excel_Analysis_Guide.md)
-- [Power BI Dashboard Guide](guides/03_PowerBI_Dashboard_Guide.md)
-- [Deployment Guide](guides/04_Deployment_Guide.md)
+![Web dashboard](web-app/screenshot.png)
+
+```bash
+cd web-app
+npm install
+npm run dev
+```
+
+See [web-app/README.md](web-app/README.md) for how files are mapped and how the data files are made.
+
+## Tools
+
+SQL (DuckDB, DuckDB-WASM), Python (pandas, matplotlib), Jupyter, Excel, Power BI (DAX), React + TypeScript + d3

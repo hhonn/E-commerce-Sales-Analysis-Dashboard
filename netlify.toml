@@ -1,10 +1,14 @@
-# SalesVista - E-commerce Sales Analysis Dashboard
+# Olist sales dashboard (web-app/, Vite + React)
 [build]
   base = "web-app"
-  publish = "build"
+  publish = "dist"
   command = "npm run build"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+[build.environment]
+  NODE_VERSION = "20"
+  # Load DuckDB-WASM from jsDelivr (falls back to the copy in dist/ if the CDN is down)
+  VITE_DUCKDB_CDN = "1"
+  # Anonymous usage events (supabase/setup.sql). The publishable key is meant to be public:
+  # Row Level Security only lets it add rows to the events table.
+  VITE_SUPABASE_URL = "https://zycuybvbgstckukcpvto.supabase.co"
+  VITE_SUPABASE_KEY = "sb_publishable_i2h_2STw1ImAIW64rzMpng_1uSbqaRp"

@@ -1,0 +1,59 @@
+-- Measures for the Olist Power BI dashboard.
+-- Paste each one into: Modeling > New measure (on the fact_orders table unless noted).
+
+-- ===== Date table (Modeling > New table) =====
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2017, 1, 1 ), DATE ( 2018, 8, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month", FORMAT ( [Date], "yyyy-mm" ),
+    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+)
+
+-- ===== Sales =====
+Total Revenue = SUM ( fact_orders[revenue] )
+
+Orders = COUNTROWS ( fact_orders )
+
+Customers = DISTINCTCOUNT ( fact_orders[customer_unique_id] )
+
+Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
+
+Revenue MoM % =
+VAR CurrentRevenue = [Total Revenue]
+VAR PreviousRevenue =
+    CALCULATE ( [Total Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) )
+RETURN
+    DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+
+-- On fact_items: use this for category visuals
+Category Revenue = SUM ( fact_items[price] )
+
+-- ===== Delivery and reviews =====
+Avg Delivery Days = AVERAGE ( fact_orders[delivery_days] )
+
+Late Orders % =
+DIVIDE (
+    CALCULATE ( [Orders], fact_orders[days_vs_estimate] > 0 ),
+    [Orders]
+)
+
+Freight % of Revenue = DIVIDE ( SUM ( fact_orders[freight] ), [Total Revenue] )
+
+Avg Review = AVERAGE ( fact_orders[review_score] )
+
+Low Review % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[review_score] <= 2 ),
+    CALCULATE ( COUNTROWS ( fact_orders ), NOT ISBLANK ( fact_orders[review_score] ) )
+)
+
+-- ===== Customers =====
+Repeat Customer % =
+VAR PerCustomer =
+    ADDCOLUMNS (
+        VALUES ( fact_orders[customer_unique_id] ),
+        "@orders", CALCULATE ( COUNTROWS ( fact_orders ) )
+    )
+RETURN
+    DIVIDE ( COUNTROWS ( FILTER ( PerCustomer, [@orders] >= 2 ) ), COUNTROWS ( PerCustomer ) )

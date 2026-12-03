@@ -62,3 +62,23 @@ env/
 # Logs
 logs/
 *.log
+
+# Olist data (download from Kaggle, see README)
+data/raw/*.csv
+data/*.duckdb
+data/*.duckdb.wal
+powerbi/*.csv
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Keep the analysis workbook
+!excel/olist_sales_analysis.xlsx
+!outputs/tables/*.csv
+!powerbi/*.pbix
+
+# Vite build output
+dist/
+!web-app/public/data/*.csv
