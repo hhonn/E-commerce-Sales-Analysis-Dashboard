@@ -1,0 +1,207 @@
+createOrReplace
+
+	table fact_orders
+
+		measure 'Total Revenue' = SUM ( fact_orders[revenue] )
+			formatString: #,0
+
+		measure Orders = COUNTROWS ( fact_orders )
+			formatString: #,0
+
+		measure Customers = DISTINCTCOUNT ( fact_orders[customer_unique_id] )
+			formatString: #,0
+
+		measure 'Avg Order Value' = DIVIDE ( [Total Revenue], [Orders] )
+			formatString: #,0.00
+
+		measure 'Revenue MoM %' = VAR CurrentRevenue = [Total Revenue] VAR PreviousRevenue = CALCULATE ( [Total Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) ) RETURN DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+			formatString: 0.0%
+
+		measure 'Avg Delivery Days' = AVERAGE ( fact_orders[delivery_days] )
+			formatString: 0.0
+
+		measure 'Late Orders %' = DIVIDE ( CALCULATE ( [Orders], fact_orders[days_vs_estimate] > 0 ), [Orders] )
+			formatString: 0.0%
+
+		measure 'Freight % of Revenue' = DIVIDE ( SUM ( fact_orders[freight] ), [Total Revenue] )
+			formatString: 0.0%
+
+		measure 'Avg Review' = AVERAGE ( fact_orders[review_score] )
+			formatString: 0.00
+
+		measure 'Low Review %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[review_score] <= 2 ), CALCULATE ( COUNTROWS ( fact_orders ), NOT ISBLANK ( fact_orders[review_score] ) ) )
+			formatString: 0.0%
+
+		measure 'Repeat Customer %' = VAR PerCustomer = ADDCOLUMNS ( VALUES ( fact_orders[customer_unique_id] ), "@orders", CALCULATE ( COUNTROWS ( fact_orders ) ) ) RETURN DIVIDE ( COUNTROWS ( FILTER ( PerCustomer, [@orders] >= 2 ) ), COUNTROWS ( PerCustomer ) )
+			formatString: 0.0%
+
+		column order_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: order_id
+
+		column customer_unique_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: customer_unique_id
+
+		column order_date
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: order_date
+
+		column order_month
+			dataType: dateTime
+			formatString: yyyy-mm
+			summarizeBy: none
+			sourceColumn: order_month
+
+		column state
+			dataType: string
+			summarizeBy: none
+			sourceColumn: state
+
+		column items
+			dataType: int64
+			formatString: 0
+			summarizeBy: sum
+			sourceColumn: items
+
+		column revenue
+			dataType: double
+			formatString: #,0.00
+			summarizeBy: sum
+			sourceColumn: revenue
+
+		column freight
+			dataType: double
+			formatString: #,0.00
+			summarizeBy: sum
+			sourceColumn: freight
+
+		column delivery_days
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: delivery_days
+
+		column days_vs_estimate
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: days_vs_estimate
+
+		column delivery_bucket
+			dataType: string
+			summarizeBy: none
+			sourceColumn: delivery_bucket
+
+		column review_score
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: review_score
+
+		column payment_type
+			dataType: string
+			summarizeBy: none
+			sourceColumn: payment_type
+
+		partition fact_orders = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents("C:\Users\nhcna\Desktop\olist-update\powerbi\fact_orders.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"order_date", type date}, {"order_month", type date}, {"items", Int64.Type}, {"revenue", type number}, {"freight", type number}, {"delivery_days", Int64.Type}, {"days_vs_estimate", Int64.Type}, {"review_score", Int64.Type}}, "en-US")
+					in
+					    Typed
+
+	table fact_items
+
+		measure 'Category Revenue' = SUM ( fact_items[price] )
+			formatString: #,0
+
+		column order_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: order_id
+
+		column order_item_id
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: order_item_id
+
+		column product_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: product_id
+
+		column category
+			dataType: string
+			summarizeBy: none
+			sourceColumn: category
+
+		column price
+			dataType: double
+			formatString: #,0.00
+			summarizeBy: sum
+			sourceColumn: price
+
+		column freight
+			dataType: double
+			formatString: #,0.00
+			summarizeBy: sum
+			sourceColumn: freight
+
+		partition fact_items = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents("C:\Users\nhcna\Desktop\olist-update\powerbi\fact_items.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"order_item_id", Int64.Type}, {"price", type number}, {"freight", type number}}, "en-US")
+					in
+					    Typed
+
+	table Date
+		dataCategory: Time
+
+		column Date
+			dataType: dateTime
+			isKey
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: [Date]
+
+		column Year
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: [Year]
+
+		column Month
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [Month]
+
+		column 'Month Start'
+			dataType: dateTime
+			formatString: mmm yyyy
+			summarizeBy: none
+			sourceColumn: [Month Start]
+
+		partition Date = calculated
+			mode: import
+			source = ADDCOLUMNS ( CALENDAR ( DATE ( 2017, 1, 1 ), DATE ( 2018, 8, 31 ) ), "Year", YEAR ( [Date] ), "Month", FORMAT ( [Date], "yyyy-mm" ), "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ) )
+
+	relationship orders_to_date
+		fromColumn: fact_orders.order_date
+		toColumn: Date.Date
+
+	relationship items_to_orders
+		crossFilteringBehavior: bothDirections
+		fromColumn: fact_items.order_id
+		toColumn: fact_orders.order_id

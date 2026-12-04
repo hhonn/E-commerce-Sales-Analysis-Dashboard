@@ -1,0 +1,14 @@
+relationship orders_to_date
+	fromColumn: fact_orders.order_date
+	toColumn: Date.Date
+
+relationship items_to_orders
+	crossFilteringBehavior: bothDirections
+	fromColumn: fact_items.order_id
+	toColumn: fact_orders.order_id
+
+relationship 5c6df383-4a2b-484c-b08c-dbecf427b897
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_month
+	toColumn: LocalDateTable_60ef7000-12b8-42f9-a2bf-b4513ef9372b.Date
+

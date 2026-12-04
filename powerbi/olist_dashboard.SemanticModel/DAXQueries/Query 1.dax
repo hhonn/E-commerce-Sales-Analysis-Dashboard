@@ -1,0 +1,11 @@
+EVALUATE
+ROW (
+    "Orders", [Orders],
+    "Customers", [Customers],
+    "Revenue", [Total Revenue],
+    "AOV", [Avg Order Value],
+    "Late %", [Late Orders %],
+    "Category Rev", [Category Revenue],
+    "Repeat %", [Repeat Customer %],
+    "Date rows", COUNTROWS ( 'Date' )
+)

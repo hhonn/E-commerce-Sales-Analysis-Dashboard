@@ -1,0 +1,41 @@
+{
+  "name": "Talad",
+  "dataColors": [
+    "#2e4fd8",
+    "#f5b700",
+    "#16213e",
+    "#d23f3a",
+    "#7d8bb0",
+    "#a3b1f0",
+    "#c9a227",
+    "#8a93a6"
+  ],
+  "foreground": "#16213e",
+  "background": "#ffffff",
+  "tableAccent": "#2e4fd8",
+  "good": "#2f9e62",
+  "neutral": "#f5b700",
+  "bad": "#d23f3a",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#16213e"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#16213e"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#16213e"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#16213e"
+    }
+  }
+}

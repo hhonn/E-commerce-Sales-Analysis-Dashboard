@@ -2,6 +2,8 @@
 
 Talad (ตลาด, "market" in Thai) turns a sales file into a one-page dashboard where every chart is a SQL query you can open, edit and run. It opens on the Olist analysis as sample data and works on your own CSV or Excel file, including Thai files (TIS-620 encoding, Buddhist-era years). Built with Vite, React, TypeScript, d3 and DuckDB-WASM.
 
+Live: **[talad.netlify.app](https://talad.netlify.app)**
+
 ## What it does
 
 - **Dashboard.** Five metrics at the top switch the chart and every list below. Clicking a category, state, delivery bar or payment method filters the whole page. Filters for the Olist view are kept in the URL.

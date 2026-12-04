@@ -82,3 +82,7 @@ __pycache__/
 # Vite build output
 dist/
 !web-app/public/data/*.csv
+
+# Power BI project (.pbip): keep the text definition, skip the local cache
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json

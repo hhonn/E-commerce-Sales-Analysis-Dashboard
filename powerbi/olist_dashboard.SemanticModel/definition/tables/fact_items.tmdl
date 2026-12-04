@@ -1,0 +1,56 @@
+table fact_items
+	lineageTag: 25f0b4d9-3f48-4b88-b790-7d5e3ac05b58
+
+	measure 'Category Revenue' = SUM ( fact_items[price] )
+		formatString: #,0
+		lineageTag: 4ba70f3d-00c0-491c-9b03-ae6df54a895a
+
+	column order_id
+		dataType: string
+		lineageTag: 598f49da-f5c6-40bc-8f94-af6055c386c2
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c5b95c0-2b52-4991-995f-a2b6e2dcbd9b
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column product_id
+		dataType: string
+		lineageTag: 8aecf6c0-f0f9-476c-8e2f-4c08e425cfec
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category
+		dataType: string
+		lineageTag: 01ed29de-1358-47b2-9b80-fe429c188ea6
+		summarizeBy: none
+		sourceColumn: category
+
+	column price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 07dea111-2d8d-4a1d-8479-4627745b174a
+		summarizeBy: sum
+		sourceColumn: price
+
+	column freight
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7b9a4ae8-03b0-4fac-8c97-0ecbe207fdf1
+		summarizeBy: sum
+		sourceColumn: freight
+
+	partition fact_items = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\nhcna\Desktop\olist-update\powerbi\fact_items.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_item_id", Int64.Type}, {"price", type number}, {"freight", type number}}, "en-US")
+				in
+				    Typed
+

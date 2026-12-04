@@ -2,6 +2,8 @@
 
 Analysis of about 96,000 real orders from Olist, a Brazilian online marketplace, using SQL, Python, Excel and Power BI.
 
+**Live web app: [talad.netlify.app](https://talad.netlify.app)**. Explore the results, open the SQL behind every chart, or load your own sales file.
+
 The questions:
 
 1. How did sales change over time?
@@ -47,6 +49,12 @@ Health & beauty, watches & gifts, bed/bath/table, sports & leisure and computer 
 
 ![Top categories](outputs/charts/02_top_categories.png)
 
+## Power BI dashboard
+
+Three pages (Overview, Delivery, Customers) with Year, State and Category slicers. Open `powerbi/olist_dashboard.pbix` in Power BI Desktop; details in [powerbi/README.md](powerbi/README.md).
+
+![Power BI overview page](outputs/charts/powerbi_overview.png)
+
 **What the business could do:** give more realistic delivery estimates for far-away states, contact customers whose orders are running late before asking for a review, and test offers that bring first-time buyers back for a second order.
 
 ## What's in this repo
@@ -58,7 +66,7 @@ notebooks/                olist_analysis.ipynb: runs the queries, charts and fin
 outputs/charts/           charts used in this README
 outputs/tables/           query results as CSV
 excel/                    workbook with summary sheets built from SUMIFS / COUNTIFS / AVERAGEIFS
-powerbi/                  data export, DAX measures and steps to build the dashboard
+powerbi/                  Power BI report (.pbix and .pbip), model script and DAX measures
 scripts/                  data exports for Excel, Power BI and the web app; build_excel.py
 web-app/                  Talad: dashboard + SQL editor in the browser (React, TypeScript, d3, DuckDB-WASM)
 supabase/                 table for anonymous usage events, and queries to read them
@@ -99,11 +107,11 @@ python scripts/build_excel.py
 python scripts/export_web_data.py
 ```
 
-See [powerbi/README.md](powerbi/README.md) for the Power BI steps.
+See [powerbi/README.md](powerbi/README.md) for how to open the Power BI report.
 
 ## Talad: the web app
 
-`web-app/` is **Talad** (ตลาด, "market"), a one-page dashboard where every chart is a SQL query you can open, edit and run, using DuckDB in the browser. It opens on this Olist analysis as sample data, and you can drop in your own sales file (CSV or Excel, Thai files included), say which column is the date, amount, category and so on, and get the same dashboard. The file never leaves the browser.
+`web-app/` is **Talad** (ตลาด, "market"), live at [talad.netlify.app](https://talad.netlify.app), a one-page dashboard where every chart is a SQL query you can open, edit and run, using DuckDB in the browser. It opens on this Olist analysis as sample data, and you can drop in your own sales file (CSV or Excel, Thai files included), say which column is the date, amount, category and so on, and get the same dashboard. The file never leaves the browser.
 
 ![Talad](web-app/screenshot.png)
 
@@ -118,3 +126,7 @@ See [web-app/README.md](web-app/README.md) for how files are mapped and how the 
 ## Tools
 
 SQL (DuckDB, DuckDB-WASM), Python (pandas, matplotlib), Jupyter, Excel, Power BI (DAX), React + TypeScript + d3
+
+## License
+
+Code: MIT (see [LICENSE](LICENSE)). Data derived from the Olist dataset: CC BY-NC-SA 4.0, as published by Olist.

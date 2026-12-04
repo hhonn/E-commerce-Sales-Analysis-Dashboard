@@ -1,0 +1,158 @@
+table fact_orders
+	lineageTag: db33e3bc-b870-4074-a890-39a3b46748b7
+
+	measure 'Total Revenue' = SUM ( fact_orders[revenue] )
+		formatString: #,0
+		lineageTag: b575ec2b-609b-415f-9074-afd122ad5c09
+
+	measure Orders = COUNTROWS ( fact_orders )
+		formatString: #,0
+		lineageTag: 14795fed-229c-4ec7-9cbc-4ed8d1abe8ae
+
+	measure Customers = DISTINCTCOUNT ( fact_orders[customer_unique_id] )
+		formatString: #,0
+		lineageTag: 123091b7-fd17-4c3e-854b-771b0ba1a0b8
+
+	measure 'Avg Order Value' = DIVIDE ( [Total Revenue], [Orders] )
+		formatString: #,0.00
+		lineageTag: 5833086c-9896-49b3-9ead-e2d5d9cf667c
+
+	measure 'Revenue MoM %' = VAR CurrentRevenue = [Total Revenue] VAR PreviousRevenue = CALCULATE ( [Total Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) ) RETURN DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+		formatString: 0.0%
+		lineageTag: 936ef5f5-3793-40d6-8ee5-2fbc58e209a7
+
+	measure 'Avg Delivery Days' = AVERAGE ( fact_orders[delivery_days] )
+		formatString: 0.0
+		lineageTag: b01659cd-aa84-4b54-8eed-fb10c7a6d630
+
+	measure 'Late Orders %' = DIVIDE ( CALCULATE ( [Orders], fact_orders[days_vs_estimate] > 0 ), [Orders] )
+		formatString: 0.0%
+		lineageTag: 5202abbb-409e-402e-9f0d-767aa88cce63
+
+	measure 'Freight % of Revenue' = DIVIDE ( SUM ( fact_orders[freight] ), [Total Revenue] )
+		formatString: 0.0%
+		lineageTag: 19dc1bcf-f681-4654-814c-76a8f674961c
+
+	measure 'Avg Review' = AVERAGE ( fact_orders[review_score] )
+		formatString: 0.00
+		lineageTag: afc996e9-9527-4f34-b8c1-7119843f7384
+
+	measure 'Low Review %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[review_score] <= 2 ), CALCULATE ( COUNTROWS ( fact_orders ), NOT ISBLANK ( fact_orders[review_score] ) ) )
+		formatString: 0.0%
+		lineageTag: fe1d7dc3-5fa4-4210-a402-c853e423a15a
+
+	measure 'Repeat Customer %' = VAR PerCustomer = ADDCOLUMNS ( VALUES ( fact_orders[customer_unique_id] ), "@orders", CALCULATE ( COUNTROWS ( fact_orders ) ) ) RETURN DIVIDE ( COUNTROWS ( FILTER ( PerCustomer, [@orders] >= 2 ) ), COUNTROWS ( PerCustomer ) )
+		formatString: 0.0%
+		lineageTag: 83bd72fb-59fb-4919-850c-0e0b72ebab68
+
+	column order_id
+		dataType: string
+		lineageTag: df125c44-08a2-4c39-8bdc-f99c71d621a4
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 858417fa-80e3-4014-9dca-411f94c2fb48
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4ebc34ce-9aa3-43a8-afab-935b0ca019fe
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 79f69172-4913-4d28-a479-f16ee6a50d7e
+		summarizeBy: none
+		sourceColumn: order_month
+
+		variation Variation
+			isDefault
+			relationship: 5c6df383-4a2b-484c-b08c-dbecf427b897
+			defaultHierarchy: LocalDateTable_60ef7000-12b8-42f9-a2bf-b4513ef9372b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column state
+		dataType: string
+		lineageTag: 949455ea-0754-48a4-b605-96a55d15ba33
+		summarizeBy: none
+		sourceColumn: state
+
+	column items
+		dataType: int64
+		formatString: 0
+		lineageTag: a0b77de1-fb51-4199-b686-309b23fadea6
+		summarizeBy: sum
+		sourceColumn: items
+
+	column revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 41e3cf75-f4b4-48e5-9604-8ff689db1973
+		summarizeBy: sum
+		sourceColumn: revenue
+
+	column freight
+		dataType: double
+		formatString: #,0.00
+		lineageTag: de65bb9d-261e-4d6d-8c18-9888cabd4c07
+		summarizeBy: sum
+		sourceColumn: freight
+
+	column delivery_days
+		dataType: int64
+		formatString: 0
+		lineageTag: b1ccffc2-76c9-4b36-bf4b-94260c50feba
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_vs_estimate
+		dataType: int64
+		formatString: 0
+		lineageTag: d1c9fe18-5688-4a32-9ce8-661c4b9f469c
+		summarizeBy: sum
+		sourceColumn: days_vs_estimate
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_bucket
+		dataType: string
+		lineageTag: a3422897-4df5-4658-9938-950176bc7b5f
+		summarizeBy: none
+		sourceColumn: delivery_bucket
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: a36d9f7b-7323-4181-b9ed-2ebe003bf803
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: 9d822788-b26e-43a6-b0be-3eedb6aceb2f
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\nhcna\Desktop\olist-update\powerbi\fact_orders.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_date", type date}, {"order_month", type date}, {"items", Int64.Type}, {"revenue", type number}, {"freight", type number}, {"delivery_days", Int64.Type}, {"days_vs_estimate", Int64.Type}, {"review_score", Int64.Type}}, "en-US")
+				in
+				    Typed
+
