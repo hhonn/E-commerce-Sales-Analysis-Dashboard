@@ -2,7 +2,7 @@
 
 Analysis of about 96,000 real orders from Olist, a Brazilian online marketplace, using SQL, Python, Excel and Power BI.
 
-**Live web app: [talad.netlify.app](https://talad.netlify.app)**. Explore the results, open the SQL behind every chart, or load your own sales file.
+**Live web app: [talad.netlify.app](https://talad.netlify.app)** · **[Power BI dashboard](https://app.powerbi.com/view?r=eyJrIjoiMWE2OWVjMTMtYmYzOS00ZWEzLTljY2MtNGNiNjgwNDM0OGVkIiwidCI6ImZkMjA2NzE1LTc1MDktNGFlNS05Yjk2LTc2YmI5Nzg4NmE4NCIsImMiOjEwfQ%3D%3D)**. Explore the results, open the SQL behind every chart, or load your own sales file.
 
 The questions:
 
@@ -51,7 +51,9 @@ Health & beauty, watches & gifts, bed/bath/table, sports & leisure and computer 
 
 ## Power BI dashboard
 
-Three pages (Overview, Delivery, Customers) with Year, State and Category slicers. Open `powerbi/olist_dashboard.pbix` in Power BI Desktop; details in [powerbi/README.md](powerbi/README.md).
+**[View the live dashboard](https://app.powerbi.com/view?r=eyJrIjoiMWE2OWVjMTMtYmYzOS00ZWEzLTljY2MtNGNiNjgwNDM0OGVkIiwidCI6ImZkMjA2NzE1LTc1MDktNGFlNS05Yjk2LTc2YmI5Nzg4NmE4NCIsImMiOjEwfQ%3D%3D)** (no sign-in needed).
+
+Three pages (Overview, Delivery, Customers) with Year, State and Category slicers. The file is `powerbi/olist_dashboard.pbix`; details in [powerbi/README.md](powerbi/README.md).
 
 ![Power BI overview page](outputs/charts/powerbi_overview.png)
 

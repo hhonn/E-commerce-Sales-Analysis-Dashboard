@@ -5,6 +5,8 @@ built on the two CSV files that `scripts/export_tables.py` writes to this folder
 The same report is also saved as a Power BI Project (`olist_dashboard.pbip` with the
 `.Report` and `.SemanticModel` folders), so the model and every visual are plain text you can diff in git.
 
+**[View the live dashboard](https://app.powerbi.com/view?r=eyJrIjoiMWE2OWVjMTMtYmYzOS00ZWEzLTljY2MtNGNiNjgwNDM0OGVkIiwidCI6ImZkMjA2NzE1LTc1MDktNGFlNS05Yjk2LTc2YmI5Nzg4NmE4NCIsImMiOjEwfQ%3D%3D)** (published to the web, no sign-in needed).
+
 ![Overview page](../outputs/charts/powerbi_overview.png)
 
 ![Delivery page](../outputs/charts/powerbi_delivery.png)
