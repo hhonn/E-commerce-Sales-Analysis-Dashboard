@@ -265,6 +265,10 @@ export default function App() {
     <main className="page">
       <header className="masthead">
         <div className="masthead-text">
+          <p className="brand">
+            <span className="brand-name">Talad</span>
+            <span className="brand-tag">Sales dashboards you can read down to the SQL</span>
+          </p>
           <h1>{isFile ? source.name : "Olist marketplace sales"}</h1>
           <p className="lede">
             {isFile ? (
@@ -275,8 +279,8 @@ export default function App() {
               </>
             ) : (
               <>
-                Delivered orders from Olist, an online marketplace in Brazil. Click a category, state, bar or payment
-                method to filter the page. Every panel shows the SQL behind it.
+                Sample data: delivered orders from Olist, an online marketplace in Brazil. Click a category, state, bar
+                or payment method to filter the page, open the SQL behind any panel, or use your own sales file.
               </>
             )}
           </p>
@@ -523,7 +527,7 @@ export default function App() {
 
       <footer className="colophon">
         <div>
-          <h2>About the data</h2>
+          <h2>{isFile ? "Your file" : "About the sample data"}</h2>
           {isFile ? (
             <p>
               Your file was read in this browser tab with DuckDB-WASM. Nothing was uploaded, and reloading the page
@@ -538,10 +542,11 @@ export default function App() {
           )}
         </div>
         <div>
-          <h2>How it was made</h2>
+          <h2>About Talad</h2>
           <p>
-            SQL with DuckDB, a Python notebook, Excel and Power BI, and this page in React and TypeScript. All of it is
-            in the <a href={REPO_URL}>GitHub repository</a>. Built by Nattawut Chaturaponkul.
+            Talad runs DuckDB in your browser and is written in React and TypeScript. The Olist analysis behind the
+            sample (SQL, notebook, Excel, Power BI) and the code are in the <a href={REPO_URL}>GitHub repository</a>.
+            Built by Nattawut Chaturaponkul.
           </p>
           {analyticsEnabled && (
             <p className="colophon-privacy">

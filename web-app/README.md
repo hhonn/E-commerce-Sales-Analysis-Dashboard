@@ -1,6 +1,6 @@
-# Olist sales dashboard
+# Talad
 
-A one-page dashboard where every chart is a SQL query you can open, edit and run. It shows the Olist analysis by default and also works on your own sales file. Built with Vite, React, TypeScript, d3 and DuckDB-WASM.
+Talad (ตลาด, "market" in Thai) turns a sales file into a one-page dashboard where every chart is a SQL query you can open, edit and run. It opens on the Olist analysis as sample data and works on your own CSV or Excel file, including Thai files (TIS-620 encoding, Buddhist-era years). Built with Vite, React, TypeScript, d3 and DuckDB-WASM.
 
 ## What it does
 

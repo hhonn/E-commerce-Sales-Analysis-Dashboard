@@ -60,7 +60,7 @@ outputs/tables/           query results as CSV
 excel/                    workbook with summary sheets built from SUMIFS / COUNTIFS / AVERAGEIFS
 powerbi/                  data export, DAX measures and steps to build the dashboard
 scripts/                  data exports for Excel, Power BI and the web app; build_excel.py
-web-app/                  dashboard + SQL editor in the browser (React, TypeScript, d3, DuckDB-WASM)
+web-app/                  Talad: dashboard + SQL editor in the browser (React, TypeScript, d3, DuckDB-WASM)
 supabase/                 table for anonymous usage events, and queries to read them
 legacy/                   version 1 files that used generated data
 ```
@@ -101,11 +101,11 @@ python scripts/export_web_data.py
 
 See [powerbi/README.md](powerbi/README.md) for the Power BI steps.
 
-## Web dashboard
+## Talad: the web app
 
-`web-app/` is a one-page dashboard where every chart is a SQL query you can open, edit and run, using DuckDB in the browser. It shows this Olist analysis by default, and you can drop in your own sales file (CSV or Excel), say which column is the date, amount, category and so on, and get the same dashboard. The file never leaves the browser.
+`web-app/` is **Talad** (ตลาด, "market"), a one-page dashboard where every chart is a SQL query you can open, edit and run, using DuckDB in the browser. It opens on this Olist analysis as sample data, and you can drop in your own sales file (CSV or Excel, Thai files included), say which column is the date, amount, category and so on, and get the same dashboard. The file never leaves the browser.
 
-![Web dashboard](web-app/screenshot.png)
+![Talad](web-app/screenshot.png)
 
 ```bash
 cd web-app
